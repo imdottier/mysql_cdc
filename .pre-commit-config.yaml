@@ -1,0 +1,32 @@
+repos:
+- repo: https://github.com/pre-commit/pre-commit-hooks
+  rev: v6.0.0
+  hooks:
+  - id: trailing-whitespace
+  - id: end-of-file-fixer
+  - id: check-yaml
+  - id: check-added-large-files
+
+- repo: https://github.com/psf/black
+  rev: 26.1.0
+  hooks:
+  - id: black
+    language_version: python3.12
+
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: v0.15.4
+  hooks:
+  - id: ruff
+    language_version: python3.12
+
+- repo: https://github.com/PyCQA/isort
+  rev: 8.0.0
+  hooks:
+  - id: isort
+    language_version: python3.12
+
+- repo: https://github.com/sqlfluff/sqlfluff
+  rev: 4.0.4
+  hooks:
+  - id: sqlfluff-lint
+    args: [--dialect, sparksql]
