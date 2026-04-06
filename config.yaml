@@ -1,0 +1,76 @@
+env: "dev"
+
+# debezium job for mysql to iceberg cdc
+kafka:
+  bootstrap_servers: "n1:9092,n2:9092,n3:9092,n4:9092"
+  topic_prefix: "mysql6"
+  # checkpoint_base_path: s3a://raw-data/spark_checkpoints_3/
+  checkpoint_base_path: null
+spark:
+  app_name: "KafkaSparkStreamingApp"
+  spark.master: local[*]
+  spark.sql.shuffle.partitions: 4
+  spark.driver.memory: 1g
+  spark.driver.cores: 1
+  spark.executor.instances: 2
+  spark.executor.memory: 2g
+  spark.executor.cores: 2
+iceberg:
+  catalog: "hive_prod"
+
+
+mysql:
+  schema: "bank_db"
+  tables:
+  - name: "account"
+    primary_keys: ["ACCOUNT_ID"]
+    target_table_name: "account_raw"
+  - name: "arrangement"
+    primary_keys: ["ARRANGEMENT_ID"]
+    target_table_name: "arrangement_raw"
+  - name: "eb_contract_balance"
+    primary_keys: ["account_id"]
+
+    # For transformation
+    target_table_name: "eb_contract_balance_raw"
+    target_primary_keys: ["transaction_id"]
+    # xml_schema: |
+    #   AccountId STRING,
+    #   StatementDate STRING,
+    #   OpeningBalance STRUCT<Amount: STRING>,
+    #   Transactions STRUCT<Transaction: ARRAY<STRUCT<
+    #     TransactionId: STRING,
+    #     Time: STRING,
+    #     Type: STRING,
+    #     Description: STRING,
+    #     Amount: STRING
+    #   >>>,
+    #   ClosingBalance STRUCT<Amount: STRING>
+
+    # ideally there should be a lookup table
+    column_mapping:
+      "statement_date": "c1"
+      "opening_balance_amount": "c2"
+      "reported_closing_balance_amount": "c3"
+      "transaction_id": "c4.m"
+      "transaction_time": "c5.m"
+      "transaction_type": "c6.m"
+      "merchant_description": "c7.m"
+      "transaction_amount": "c8.m"
+
+# spark streaming job for transformation on streamed iceberg table
+spark_streaming:
+  checkpoint_base_path: null
+  target_schema: "bank_db_dev"
+  tables:
+  - name: "current_balance"
+    columns:
+    - name: "account_id"
+    - name: "customer_id"
+    - name: "arrangement_id"
+    - name: "arrangement_type"
+    - name: "open_date"
+      alias: "arrangement_open_date"
+    - name: "opening_balance_amount"
+      alias: "opening_balance_amount"
+    - name: "calculated_current_balance"
