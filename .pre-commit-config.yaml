@@ -30,4 +30,4 @@ repos:
   rev: 4.0.4
   hooks:
   - id: sqlfluff-lint
-    args: [--dialect, sparksql]
+  - id: sqlfluff-fix

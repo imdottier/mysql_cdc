@@ -48,3 +48,5 @@ From the project root (`spark_streaming/`):
   ```bash
   python -m src.main --job all
   ```
+
+Run the sample MySQL scripts in order in `src/sql/` to simulate source data

@@ -67,7 +67,7 @@ def transform_eb_contract_balance(eb_contract_balance_df: DataFrame) -> DataFram
             eb_contract_balance_df.withColumn(
                 "parsed_value",
                 from_xml(
-                    "xml",
+                    "xml_payload",
                     xml_schema,
                 ),
             )
